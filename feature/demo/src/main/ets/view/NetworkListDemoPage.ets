@@ -50,11 +50,14 @@ export struct NetworkListDemoPage {
       onRefresh: (direction): void => this.vm.onRefreshDirection(direction),
     }) {
       List({ space: 12, scroller: this.listScroller }) {
-        ForEach(this.vm.listData, (item: Goods) => {
-          ListItem() {
-            this.NetworkListDemoItem(item);
-          }
-        }, (item: Goods) => `${item.id}`);
+        Repeat<Goods>(this.vm.listData)
+          .each((row: RepeatItem<Goods>) => {
+            ListItem() {
+              this.NetworkListDemoItem(row);
+            }
+          })
+          .key((item: Goods): string => `${item.id}`)
+          .virtualScroll();
       }
       .padding($r("app.float.space_padding_medium"))
       .width(P100)
@@ -64,15 +67,15 @@ export struct NetworkListDemoPage {
 
   /**
    * 渲染列表项
-   * @param {Goods} item - 列表项数据
+   * @param {RepeatItem<Goods>} row - 列表项数据
    * @returns {void} 无返回值
    */
   @Builder
-  private NetworkListDemoItem(item: Goods) {
+  private NetworkListDemoItem(row: RepeatItem<Goods>) {
     IBestCard({ shadowRadius: 0 }) {
       IBestCell({
-        title: item.title,
-        label: item.subTitle ?? "",
+        title: row.item.title,
+        label: row.item.subTitle ?? "",
         isLink: false,
         hasBorder: false,
         leftContentWidth: P100
